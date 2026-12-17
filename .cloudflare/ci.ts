@@ -6,8 +6,8 @@ export class CI extends WorkflowEntrypoint {
 		const { checkout } = event.payload;
 
 		const installStart = Date.now();
-		const install = await step.runner("install", {
-			command: "cd repo && npm install --no-audit --no-fund",
+		const install = await step.runner("install", {"retries":{"limit":0,"delay":"1 second"}}, {
+			command: "cd repo && npm install --no-audit --no-fund --legacy-peer-deps",
 			inputs: [checkout],
 			outputs: { modules: "repo/node_modules" },
 			instanceSize: "standard-2",
@@ -17,7 +17,7 @@ export class CI extends WorkflowEntrypoint {
 
 		const runStep = async (name: string, command: string) => {
 			const t0 = Date.now();
-			const res = await step.runner(name, {
+			const res = await step.runner(name, {"retries":{"limit":0,"delay":"1 second"}}, {
 				command,
 				inputs: [checkout, install.outputs.modules],
 				instanceSize: "standard-2",
